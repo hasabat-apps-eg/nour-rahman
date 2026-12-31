@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إتمام الطلب · عطارة نور الرحمن</title>
+<meta name="theme-color" content="#FCF7EC">
+<link rel="icon" href="./assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="./assets/fonts/el-messiri-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/app.css?v=1">
+</head>
+<body>
+<main>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="./index.html" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+      <h1>إتمام الطلب</h1>
+      <span class="sp"></span>
+    </div>
+
+    <div id="empty" class="hidden">
+      <div class="notice" style="margin:10px 0">السلة فاضية. <a href="./index.html">اتفرج على المنتجات</a></div>
+    </div>
+
+    <div id="checkout" class="hidden">
+      <div class="lines" id="lines" style="margin-top:10px"></div>
+
+      <div class="panel" style="margin-top:10px">
+        <h3>كود الخصم</h3>
+        <div class="coupon">
+          <input id="coupon" type="text" placeholder="لو معاك كود أول طلب" autocomplete="off">
+          <button type="button" id="applyCoupon">تطبيق</button>
+        </div>
+        <div id="couponMsg" class="small muted hidden" style="margin-top:7px"></div>
+      </div>
+
+      <form id="form" style="margin-top:10px">
+        <div class="panel">
+          <h3>بيانات التوصيل</h3>
+          <div class="field">
+            <label for="name">الاسم</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder="اسمك بالكامل" required>
+          </div>
+          <div class="field">
+            <label for="phone">الموبايل</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+            <span class="fh">عشان نكلمك قبل التوصيل</span>
+          </div>
+          <div class="field">
+            <label for="address">العنوان</label>
+            <textarea id="address" name="address" placeholder="المحافظة، المدينة، الشارع، رقم العمارة والدور" required></textarea>
+          </div>
+          <div class="field">
+            <label for="note">ملاحظة (اختياري)</label>
+            <input id="note" name="note" type="text" placeholder="مثلاً: كلمني قبل ما تيجي">
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>طريقة الدفع</h3>
+          <div class="pay" id="pay">
+            <label class="pay-opt on">
+              <input type="radio" name="pay" value="cod" checked>
+              <span><b>الدفع عند الاستلام</b><span>بتدفع للمندوب لما الأوردر يوصلك</span></span>
+            </label>
+            <label class="pay-opt">
+              <input type="radio" name="pay" value="transfer">
+              <span><b>تحويل إنستاباي / فودافون كاش</b><span>بتحوّل المبلغ قبل الشحن، وتبعت صورة التحويل</span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>الحساب</h3>
+          <div class="totals" id="totals"></div>
+          <p class="small muted" style="margin-top:8px">سعر التوصيل بيتحدد حسب المحافظة، وبيتقالك قبل الشحن.</p>
+        </div>
+      </form>
+    </div>
+
+    <div id="done" class="done hidden">
+      <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+      <h2>وصلنا طلبك</h2>
+      <p class="muted small">هنكلمك على الرقم اللي كتبته قبل ما نجهّز الطلب.</p>
+      <div class="code" id="orderCode"></div>
+      <p class="small" id="payNote" style="max-width:32ch"></p>
+      <a class="btn btn-primary hidden" id="waSend" target="_blank" rel="noopener" style="width:100%;max-width:320px">ابعت الطلب على واتساب</a>
+      <a class="btn btn-ghost" href="./index.html">رجوع للمتجر</a>
+    </div>
+  </div>
+</main>
+
+<div class="buybar" id="bar">
+  <div class="wrap">
+    <div class="tot"><small>الإجمالي</small><b id="barTotal">0 ج.م</b></div>
+    <button class="btn btn-primary" type="button" id="submit">تأكيد الطلب</button>
+  </div>
+</div>
+
+<script type="module" src="./assets/js/checkout.js?v=1"></script>
+</body>
+</html>
