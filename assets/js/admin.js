@@ -105,6 +105,7 @@ function renderProducts() {
       <div class="pacts">
         <button class="mini" type="button" data-edit="${p.id}">تعديل</button>
         <button class="mini" type="button" data-hide="${p.id}">${p.is_hidden ? 'إظهار' : 'إخفاء'}</button>
+        <button class="mini del" type="button" data-del="${p.id}">حذف</button>
       </div>
     </div>`).join('');
 }
@@ -112,6 +113,19 @@ function renderProducts() {
 $('productsList').addEventListener('click', async (e) => {
   const ed = e.target.closest('[data-edit]');
   if (ed) { openForm(products.find((p) => p.id === ed.dataset.edit)); return; }
+  const dl = e.target.closest('[data-del]');
+  if (dl) {
+    const p = products.find((x) => x.id === dl.dataset.del);
+    if (!p) return;
+    if (!confirm(`تحذف «${p.name}» خالص؟ مش هينفع ترجع.`)) return;
+    try {
+      const paths = await api.deleteProduct(p.id);
+      for (const path of paths || []) { try { await deleteImage(path); } catch { /* الصورة ممكن تكون اتشالت */ } }
+      await loadProducts();
+      toast('المنتج اتحذف');
+    } catch (err) { console.error(err); toast('مش عارفين نحذف المنتج', true); }
+    return;
+  }
   const hd = e.target.closest('[data-hide]');
   if (hd) {
     const p = products.find((x) => x.id === hd.dataset.hide);
