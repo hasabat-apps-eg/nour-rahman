@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منتج · عطارة نور الرحمن</title>
+<meta name="theme-color" content="#FCF7EC">
+<link rel="icon" href="./assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="./assets/fonts/el-messiri-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/app.css?v=1">
+</head>
+<body>
+<header class="site-header" id="head"></header>
+<main class="pdp">
+  <div class="wrap">
+    <div class="crumbs"><a href="./index.html">الرئيسية</a><span>·</span><a href="./index.html#products" id="crumbCat">المنتجات</a></div>
+    <div class="two-col">
+      <div>
+        <div class="gallery">
+          <div class="gmain">
+            <img id="gmain" alt="" width="600" height="600">
+            <div class="gdots" id="gdots"></div>
+          </div>
+          <div class="gthumbs" id="gthumbs"></div>
+        </div>
+      </div>
+      <div>
+        <div class="pdp-head">
+          <span class="cat-line" id="catLine"></span>
+          <h1 id="pname">…</h1>
+          <p class="line" id="pline"></p>
+          <div class="pdp-price">
+            <span class="price" id="pprice"></span>
+            <span class="old-price" id="pold"></span>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>اختار الوزن</h3>
+          <div class="weights" id="weights"></div>
+          <div class="qty-row">
+            <div class="stepper">
+              <button type="button" id="minus" aria-label="أقل">−</button>
+              <span id="qty">1</span>
+              <button type="button" id="plus" aria-label="أكتر">+</button>
+            </div>
+            <span class="hint">الوزن بيتحدد قبل التعبئة</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="button" id="add" style="margin-top:12px">
+            اطلب · <span id="tot">0 ج.م</span>
+          </button>
+        </div>
+
+        <div class="block">
+          <h3>الوصف</h3>
+          <p id="pdesc" style="font-size:13.5px;color:var(--ink-soft);line-height:1.9"></p>
+        </div>
+
+        <div class="block" id="benefitBlock">
+          <h3>من صاحب العطارة</h3>
+          <ul class="facts" id="pfacts"></ul>
+        </div>
+
+        <div class="block">
+          <details class="acc" open><summary>التعبئة</summary><div class="in">الأعشاب والتوابل بتتعبّى في كيس محكم القفل، والعسل والزيوت في برطمان أو زجاجة زجاج. اسم المنتج ووزنه مكتوبين على العبوة.</div></details>
+          <details class="acc"><summary>التوصيل والدفع</summary><div class="in">التوصيل لكل محافظات مصر. تقدر تدفع عند الاستلام، أو تحوّل على إنستاباي أو فودافون كاش قبل الشحن.</div></details>
+        </div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="sec-head"><div><h2>منتجات تانية</h2><div class="sub">من نفس العطارة</div></div></div>
+      <div class="grid" id="related"></div>
+    </section>
+  </div>
+</main>
+
+<div class="buybar">
+  <div class="wrap">
+    <div class="tot"><small>الإجمالي</small><b id="barTotal">0 ج.م</b></div>
+    <button class="btn btn-primary" type="button" id="addBar">اطلب</button>
+  </div>
+</div>
+
+<footer class="site-footer" id="foot" style="margin-top:0"></footer>
+<script type="module" src="./assets/js/product.js?v=1"></script>
+</body>
+</html>
