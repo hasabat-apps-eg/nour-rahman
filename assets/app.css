@@ -442,6 +442,7 @@ body:has(.buybar) main{padding-bottom:86px}
 .pacts{display:grid;gap:5px;flex:none}
 .mini{border:1px solid var(--line);background:var(--white);border-radius:9px;padding:5px 9px;font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center}
 .mini.wa{background:var(--green);border-color:var(--green);color:#F7F3E6}
+.mini.del{color:#8E3F1F;border-color:rgba(180,87,46,.35)}
 
 .ocard{background:var(--white);border:1px solid var(--line-soft);border-radius:var(--r);padding:12px;margin-bottom:9px}
 .ohead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
