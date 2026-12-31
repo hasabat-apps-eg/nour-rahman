@@ -1,0 +1,13 @@
+{
+  "name": "عطارة نور الرحمن",
+  "short_name": "نور الرحمن",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FCF7EC",
+  "theme_color": "#3D5540",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    { "src": "./assets/img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
