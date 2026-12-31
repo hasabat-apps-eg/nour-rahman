@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة التحكم · عطارة نور الرحمن</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3D5540">
+<link rel="icon" href="./assets/img/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preload" href="./assets/fonts/el-messiri-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/app.css?v=2">
+</head>
+<body class="admin-body">
+
+<!-- ============ الدخول ============ -->
+<div id="login" class="login-wrap">
+  <form id="loginForm" class="login-card">
+    <img src="./assets/img/logo.svg" alt="" width="52" height="52">
+    <h1>لوحة تحكم العطارة</h1>
+    <p class="small muted">دخول صاحب المتجر</p>
+    <div class="field">
+      <label for="lemail">الإيميل</label>
+      <input id="lemail" type="email" dir="ltr" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="lpass">كلمة السر</label>
+      <input id="lpass" type="password" dir="ltr" autocomplete="current-password" required>
+    </div>
+    <div id="loginErr" class="notice err hidden"></div>
+    <button class="btn btn-primary btn-block" type="submit">دخول</button>
+  </form>
+</div>
+
+<!-- ============ اللوحة ============ -->
+<div id="app" class="hidden">
+  <div class="abar">
+    <div class="wrap">
+      <div class="who">
+        <img src="./assets/img/logo-light.svg" alt="">
+        <span><b id="brandName">عطارة نور الرحمن</b><span>لوحة التحكم</span></span>
+      </div>
+      <button class="out" type="button" id="signOut">خروج</button>
+    </div>
+  </div>
+
+  <div class="atabs" id="tabs">
+    <button class="atab on" type="button" data-tab="products">المنتجات</button>
+    <button class="atab" type="button" data-tab="orders">الأوردرات <span class="pill hidden" id="newCount"></span></button>
+    <button class="atab" type="button" data-tab="cats">الأقسام</button>
+    <button class="atab" type="button" data-tab="settings">الإعدادات</button>
+  </div>
+
+  <main class="ascreen">
+    <div class="wrap">
+
+      <!-- ---------- المنتجات ---------- -->
+      <section id="s-products">
+        <div class="ahead">
+          <h1>المنتجات</h1>
+          <button class="btn btn-primary" type="button" id="newProduct" style="min-height:40px;padding:0 16px;font-size:13px">+ منتج جديد</button>
+        </div>
+        <div id="productsList" class="plist"></div>
+      </section>
+
+      <!-- ---------- نموذج المنتج ---------- -->
+      <section id="s-form" class="hidden">
+        <div class="ahead">
+          <button class="back" type="button" id="formBack" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          <h1 id="formTitle">منتج جديد</h1>
+        </div>
+
+        <div class="acard">
+          <h3>البيانات الأساسية</h3>
+          <div class="field">
+            <label for="pname">اسم المنتج</label>
+            <input id="pname" type="text" placeholder="مثلاً: كمون بلدي">
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="pcat">القسم</label>
+              <select id="pcat"></select>
+            </div>
+            <div class="field">
+              <label for="psort">الترتيب</label>
+              <input id="psort" type="number" value="0" inputmode="numeric">
+            </div>
+          </div>
+          <div class="field">
+            <label for="pline">سطر قصير تحت الاسم</label>
+            <input id="pline" type="text" placeholder="كمون مطحون ناعم، بيتحمّص قبل الطحن">
+          </div>
+        </div>
+
+        <div class="acard">
+          <h3>الأوزان والأسعار</h3>
+          <div class="wrow" style="margin-bottom:6px">
+            <span class="fh">الوزن</span><span class="fh">السعر</span><span class="fh">قبل الخصم</span><span></span>
+          </div>
+          <div id="wrows"></div>
+          <button class="add-w" type="button" id="addW">+ ضيف وزن</button>
+          <p class="fh" style="margin-top:8px">كل وزن ليه سعره. سيب «قبل الخصم» فاضي لو مفيش خصم على الوزن ده.</p>
+        </div>
+
+        <div class="acard">
+          <h3>الصور</h3>
+          <div class="upl" id="upl"></div>
+          <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+          <p class="fh" style="margin-top:8px">الصور بتتصغّر لوحدها قبل الرفع، أطول ضلع ١٢٠٠ بكسل وأقل من ٢٥٠ كيلوبايت. أول صورة هي الأساسية.</p>
+        </div>
+
+        <div class="acard">
+          <h3>الوصف</h3>
+          <div class="field">
+            <label for="pdesc">الوصف</label>
+            <textarea id="pdesc" placeholder="المنتج ده إيه، طعمه وريحته، وبيتستخدم في إيه"></textarea>
+          </div>
+          <div class="field">
+            <label for="pben">سطر صاحب العطارة</label>
+            <textarea id="pben" placeholder="مثلاً: بيتطحن على دفعات صغيرة"></textarea>
+            <span class="fh">بيظهر في صفحة المنتج تحت «من صاحب العطارة». سطر واحد أو أكتر مفصولين بفاصلة.</span>
+          </div>
+        </div>
+
+        <div class="acard">
+          <h3>الظهور</h3>
+          <div class="switch">
+            <span><b>معروض في المتجر</b><span>لو قفلته، المنتج يختفي من الموقع</span></span>
+            <button class="tg on" type="button" id="pvisible" aria-label="معروض"></button>
+          </div>
+          <div class="switch">
+            <span><b>خلص من المخزن</b><span>بيبان للزوار بس من غير طلب</span></span>
+            <button class="tg" type="button" id="psoldout" aria-label="خلص"></button>
+          </div>
+        </div>
+
+        <div class="afoot">
+          <button class="btn btn-primary" type="button" id="saveProduct">حفظ المنتج</button>
+          <button class="btn btn-ghost" type="button" id="cancelForm">إلغاء</button>
+        </div>
+      </section>
+
+      <!-- ---------- الأوردرات ---------- -->
+      <section id="s-orders" class="hidden">
+        <div class="ahead"><h1>الأوردرات</h1></div>
+        <div class="chips" id="orderFilters" style="margin-bottom:12px"></div>
+        <div id="ordersList"></div>
+      </section>
+
+      <!-- ---------- الأقسام ---------- -->
+      <section id="s-cats" class="hidden">
+        <div class="ahead"><h1>الأقسام</h1></div>
+        <div class="acard">
+          <div id="catsList"></div>
+          <button class="add-w" type="button" id="addCat" style="margin-top:8px">+ قسم جديد</button>
+          <p class="fh" style="margin-top:8px">الترتيب بيحدد مكان القسم في الرئيسية. القسم المخفي مش بيظهر للزوار.</p>
+        </div>
+        <div class="afoot"><button class="btn btn-primary" type="button" id="saveCats">حفظ الأقسام</button></div>
+      </section>
+
+      <!-- ---------- الإعدادات ---------- -->
+      <section id="s-settings" class="hidden">
+        <div class="ahead"><h1>الإعدادات</h1></div>
+
+        <div class="acard">
+          <h3>المتجر</h3>
+          <div class="field"><label for="sname">اسم المتجر</label><input id="sname" type="text"></div>
+          <div class="field"><label for="sline">سطر المتجر</label><input id="sline" type="text"></div>
+        </div>
+
+        <div class="acard">
+          <h3>التواصل</h3>
+          <div class="field">
+            <label for="swa">رقم واتساب</label>
+            <input id="swa" type="tel" inputmode="tel" dir="ltr" placeholder="2010xxxxxxxx">
+            <span class="fh">بالصيغة الدولية، مثال 201061653847</span>
+          </div>
+          <div class="field">
+            <label for="swalocal">نفس الرقم للعرض</label>
+            <input id="swalocal" type="tel" inputmode="tel" dir="ltr" placeholder="01061653847">
+          </div>
+          <div class="field">
+            <label for="sphone">رقم تليفون (دولي)</label>
+            <input id="sphone" type="tel" inputmode="tel" dir="ltr" placeholder="+201061653847">
+          </div>
+          <div class="field">
+            <label for="sphonelocal">التليفون للعرض</label>
+            <input id="sphonelocal" type="tel" inputmode="tel" dir="ltr" placeholder="01061653847">
+          </div>
+          <div class="field">
+            <label for="sfb">لينك صفحة فيسبوك</label>
+            <input id="sfb" type="url" dir="ltr" placeholder="https://www.facebook.com/...">
+            <span class="fh">لو سيبته فاضي، اللينك مش بيظهر في الموقع خالص</span>
+          </div>
+        </div>
+
+        <div class="acard">
+          <h3>الدفع والتوصيل</h3>
+          <div class="field"><label for="sip">إنستاباي</label><input id="sip" type="text" dir="ltr" placeholder="name@instapay"></div>
+          <div class="field"><label for="svf">فودافون كاش</label><input id="svf" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+          <div class="field"><label for="snote">ملاحظة التوصيل</label><input id="snote" type="text"></div>
+          <div class="field"><label for="stime">مدة التوصيل</label><input id="stime" type="text"></div>
+        </div>
+
+        <div class="acard">
+          <h3>كود أول طلب</h3>
+          <div class="switch">
+            <span><b>إظهار كود الخصم</b><span>بيبان في صفحة الطلب</span></span>
+            <button class="tg" type="button" id="scoupon" aria-label="كود الخصم"></button>
+          </div>
+          <div class="two" style="margin-top:10px">
+            <div class="field"><label for="scode">الكود</label><input id="scode" type="text" dir="ltr" placeholder="NOUR10"></div>
+            <div class="field"><label for="spct">نسبة الخصم %</label><input id="spct" type="number" inputmode="numeric" placeholder="10"></div>
+          </div>
+        </div>
+
+        <div class="acard">
+          <h3>إشعارات الأوردرات</h3>
+          <p class="fh" id="pushState">…</p>
+          <button class="btn btn-primary btn-block" type="button" id="pushBtn" style="margin-top:10px">شغّل إشعارات الأوردرات على الجهاز ده</button>
+        </div>
+
+        <div class="acard">
+          <h3>كلمة السر</h3>
+          <div class="field"><label for="npass">كلمة سر جديدة</label><input id="npass" type="password" dir="ltr" autocomplete="new-password" placeholder="٨ حروف على الأقل"></div>
+          <button class="btn btn-ghost btn-block" type="button" id="changePass">تغيير كلمة السر</button>
+        </div>
+
+        <div class="afoot"><button class="btn btn-primary" type="button" id="saveSettings">حفظ الإعدادات</button></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script type="module" src="./assets/js/admin.js?v=2"></script>
+</body>
+</html>
