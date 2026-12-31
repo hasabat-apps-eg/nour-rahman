@@ -9,7 +9,7 @@ export const SCHEMA = 'nour';
 export const BUCKET = 'nour-images';
 
 // مفتاح VAPID العام — مفتاح عام بطبيعته، بيستخدمه المتصفح عشان يسجّل الجهاز للإشعارات
-export const VAPID_PUBLIC_KEY = 'BChJHnp4vZJewNE6sATj7CEGPXevg6n3HFgCd28eI5nYtrLfhgAa9-6LqmHZTTWiDfV4EXZeuAELEpI6TBm7w1M';
+export const VAPID_PUBLIC_KEY = '__VAPID_PUBLIC__';
 export const PUSH_FN_URL = `${SUPABASE_URL}/functions/v1/nour-push`;
 
 // القيم دي بتتغيّر من لوحة التحكم (تاب الإعدادات) — اللي هنا مجرد بداية
