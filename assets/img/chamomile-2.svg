@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500"><defs>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".45"/>
+    <stop offset=".2" stop-color="#ffffff" stop-opacity=".10"/>
+    <stop offset=".6" stop-color="#ffffff" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000000" stop-opacity=".10"/>
+  </linearGradient>
+  <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#A8814F"/><stop offset="1" stop-color="#7A5C3B"/>
+  </linearGradient>
+  <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".12"/>
+  </linearGradient>
+</defs><rect width="1200" height="1500" fill="#FBF3E3"/><rect width="1200" height="1500" fill="url(#shade)" opacity=".25"/><path d="M132 1440 V618 a468 468 0 0 1 936 0 V1440 z" fill="#FFFCF4"/><path d="M132 1440 V618 a468 468 0 0 1 936 0 V1440 z" fill="none" stroke="#3D5540" stroke-opacity=".12" stroke-width="3"/><rect x="96" y="1350" width="1008" height="10" rx="5" fill="#8B6A45" opacity=".28"/><g transform="translate(240 1290) rotate(-20) scale(1.5)" opacity="0.9"><path d="M0 0 C 8 -70 4 -140 -2 -200" stroke="#8FA06A" fill="none" stroke-width="6" stroke-linecap="round"/><ellipse cx="24" cy="-80" rx="30" ry="13" fill="#8FA06A" transform="rotate(-24 24 -80)"/><ellipse cx="-22" cy="-128" rx="30" ry="13" fill="#8FA06A" transform="rotate(20 -22 -128)"/><ellipse cx="26" cy="-170" rx="26" ry="11" fill="#8FA06A" transform="rotate(-20 26 -170)"/></g><ellipse cx="672" cy="1296" rx="326" ry="39" fill="#7A5A33" opacity=".16"/><g><rect x="422" y="630" width="500" height="660" rx="60" fill="#E3B84B"/><rect x="422" y="630" width="500" height="660" rx="60" fill="url(#glass)"/><rect x="517" y="540" width="310" height="90" fill="#E3B84B" opacity=".92"/><rect x="498" y="440" width="347" height="105" rx="25" fill="url(#lid)"/><g><rect x="487" y="861" width="370" height="277" rx="6" fill="#FBF5E9" opacity=".95"/><rect x="539" y="933" width="266" height="17" rx="2" fill="#26241E" opacity=".5"/><rect x="539" y="994" width="163" height="14" rx="2" fill="#26241E" opacity=".22"/><rect x="539" y="1044" width="96" height="11" rx="2" fill="#C98A2B" opacity=".55"/></g><rect x="422" y="960" width="500" height="330" rx="60" fill="url(#shade)"/></g></svg>
