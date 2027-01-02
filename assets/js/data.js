@@ -31,7 +31,7 @@ export const api = {
   async categories() {
     return db.get('categories?select=key,label,sort_order,is_hidden&order=sort_order.asc');
   },
-  async placeOrder({ name, phone, address, note, pay, items }) {
+  async placeOrder({ name, phone, address, note, pay, items, coupon }) {
     return db.rpc('place_order', {
       p_name: name,
       p_phone: phone,
@@ -39,7 +39,11 @@ export const api = {
       p_note: note,
       p_payment: pay,
       p_items: items.map((i) => ({ id: i.id, weight_id: i.wid, qty: i.qty })),
+      p_coupon: coupon || null,
     });
+  },
+  async checkCoupon(code, subtotal) {
+    return db.rpc('check_coupon', { p_code: code, p_subtotal: Number(subtotal) || 0 });
   },
 
   /* ---------- اللوحة ---------- */
