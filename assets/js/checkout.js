@@ -7,6 +7,22 @@ const $ = (id) => document.getElementById(id);
 let items = [];
 let coupon = { code: '', percent: 0 };
 
+function payChannels() {
+  const out = [];
+  if (BRAND.vodafone) out.push('فودافون كاش ' + BRAND.vodafone);
+  if (BRAND.instapay) out.push('إنستاباي ' + BRAND.instapay);
+  return out;
+}
+
+function paintPayHint() {
+  const el = document.getElementById('payTransferHint');
+  if (!el) return;
+  const ch = payChannels();
+  el.textContent = ch.length
+    ? `حوّل على ${ch.join(' أو ')}، وابعت صورة التحويل`
+    : 'بتحوّل المبلغ قبل الشحن، وتبعت صورة التحويل';
+}
+
 const subtotal = () => items.reduce((a, i) => a + i.price * i.qty, 0);
 const discount = () => (coupon.percent ? Math.round(subtotal() * coupon.percent) / 100 : 0);
 const total = () => Math.max(0, subtotal() - discount());
@@ -49,6 +65,7 @@ function syncCart() {
   paintChrome();
   await loadSettings();
   paintChrome();
+  paintPayHint();
   if (BRAND.couponEnabled && BRAND.couponCode) {
     document.querySelector('.coupon-field')?.classList.remove('hidden');
     document.querySelector('.coupon-field')?.setAttribute('data-on', '1');
@@ -134,7 +151,7 @@ $('submit').addEventListener('click', async () => {
     if (BRAND.whatsapp) {
       const msg = `طلب ${BRAND.name}\nرقم الطلب: ${res.code}\nالاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${address}\n` +
         (note ? `ملاحظة: ${note}\n` : '') +
-        `الدفع: ${pay === 'transfer' ? 'تحويل إنستاباي / فودافون كاش' : 'عند الاستلام'}\n` +
+        `الدفع: ${pay === 'transfer' ? 'تحويل على ' + (payChannels().join(' أو ') || 'إنستاباي / فودافون كاش') : 'عند الاستلام'}\n` +
         `المنتجات: ${items.map((i) => `${i.name} (${i.w}) × ${i.qty}`).join('، ')}\n` +
         `الإجمالي: ${money(res.total)} ج.م`;
       const wa = $('waSend');
