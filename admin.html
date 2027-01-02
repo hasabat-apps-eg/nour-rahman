@@ -50,6 +50,7 @@
     <button class="atab on" type="button" data-tab="products">المنتجات</button>
     <button class="atab" type="button" data-tab="orders">الأوردرات <span class="pill hidden" id="newCount"></span></button>
     <button class="atab" type="button" data-tab="cats">الأقسام</button>
+    <button class="atab" type="button" data-tab="coupons">أكواد الخصم</button>
     <button class="atab" type="button" data-tab="settings">الإعدادات</button>
   </div>
 
@@ -161,6 +162,40 @@
       </section>
 
       <!-- ---------- الإعدادات ---------- -->
+      <section id="s-coupons" class="hidden">
+        <div class="ahead"><h1>أكواد الخصم</h1></div>
+
+        <div class="acard">
+          <h3>كود جديد</h3>
+          <div class="field">
+            <label for="cCode">الكود</label>
+            <input id="cCode" type="text" dir="ltr" placeholder="NOUR10" autocomplete="off">
+            <span class="fh">حروف إنجليزي وأرقام، من غير مسافات. الكود مش بيفرق فيه الكبير من الصغير</span>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="cKind">نوع الخصم</label>
+              <select id="cKind">
+                <option value="percent">نسبة %</option>
+                <option value="fixed">مبلغ ثابت (ج.م)</option>
+              </select>
+            </div>
+            <div class="field"><label for="cValue">القيمة</label><input id="cValue" type="number" inputmode="decimal" placeholder="10"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="cMin">أقل مبلغ للطلب (اختياري)</label><input id="cMin" type="number" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label for="cExp">آخر يوم (اختياري)</label><input id="cExp" type="date"></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="button" id="addCoupon" style="margin-top:12px">إنشاء الكود</button>
+          <p class="fh" id="cMsg" style="margin-top:8px"></p>
+        </div>
+
+        <div class="acard">
+          <h3>الأكواد اللي عندك</h3>
+          <div id="couponsList"><p class="fh">…</p></div>
+        </div>
+      </section>
+
       <section id="s-settings" class="hidden">
         <div class="ahead"><h1>الإعدادات</h1></div>
 
@@ -202,18 +237,6 @@
           <div class="field"><label for="svf">فودافون كاش</label><input id="svf" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
           <div class="field"><label for="snote">ملاحظة التوصيل</label><input id="snote" type="text"></div>
           <div class="field"><label for="stime">مدة التوصيل</label><input id="stime" type="text"></div>
-        </div>
-
-        <div class="acard">
-          <h3>كود أول طلب</h3>
-          <div class="switch">
-            <span><b>إظهار كود الخصم</b><span>بيبان في صفحة الطلب</span></span>
-            <button class="tg" type="button" id="scoupon" aria-label="كود الخصم"></button>
-          </div>
-          <div class="two" style="margin-top:10px">
-            <div class="field"><label for="scode">الكود</label><input id="scode" type="text" dir="ltr" placeholder="NOUR10"></div>
-            <div class="field"><label for="spct">نسبة الخصم %</label><input id="spct" type="number" inputmode="numeric" placeholder="10"></div>
-          </div>
         </div>
 
         <div class="acard">
