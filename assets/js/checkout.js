@@ -15,7 +15,13 @@ function payChannels() {
 }
 
 function paintPayHint() {
-  const el = document.getElementById('payTransferHint');
+  let el = document.getElementById('payTransferHint');
+  if (!el) {
+    const radio = document.querySelector('input[name="pay"][value="transfer"]');
+    const wrap = radio && radio.closest('label');
+    const spans = wrap ? wrap.querySelectorAll('span span') : [];
+    if (spans.length) { el = spans[spans.length - 1]; el.id = 'payTransferHint'; }
+  }
   if (!el) return;
   const ch = payChannels();
   el.textContent = ch.length
