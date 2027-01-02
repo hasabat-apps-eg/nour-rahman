@@ -5,7 +5,7 @@ import { esc, money, getCart, setCart, toast, waLink, paintChrome } from './ui.j
 
 const $ = (id) => document.getElementById(id);
 let items = [];
-let coupon = { code: '', percent: 0 };
+let coupon = { code: '', kind: '', value: 0 };
 
 function payChannels() {
   const out = [];
@@ -30,13 +30,29 @@ function paintPayHint() {
 }
 
 const subtotal = () => items.reduce((a, i) => a + i.price * i.qty, 0);
-const discount = () => (coupon.percent ? Math.round(subtotal() * coupon.percent) / 100 : 0);
+function couponDiscount(sub) {
+  if (!coupon.code) return 0;
+  if (coupon.kind === 'percent') return Math.round(sub * coupon.value) / 100;
+  return Math.min(coupon.value, sub);
+}
+const discount = () => couponDiscount(subtotal());
 const total = () => Math.max(0, subtotal() - discount());
+
+function couponError(reason, min) {
+  switch (reason) {
+    case 'empty': return 'اكتب الكود الأول';
+    case 'not_found': return 'الكود ده مش موجود. اتأكد من الحروف وجرّب تاني';
+    case 'inactive': return 'الكود ده مقفول دلوقتي';
+    case 'expired': return 'الكود ده انتهت صلاحيته';
+    case 'min_order': return `الكود ده بيشتغل على طلبات من ${money(min)} ج.م وفوق`;
+    default: return 'الكود مش صح';
+  }
+}
 
 function renderTotals() {
   $('totals').innerHTML = `
     <div class="r"><span>المنتجات (${items.reduce((a, i) => a + i.qty, 0)})</span><span>${money(subtotal())} ج.م</span></div>
-    ${discount() ? `<div class="r"><span>خصم ${coupon.percent}%</span><span>− ${money(discount())} ج.م</span></div>` : ''}
+    ${discount() ? `<div class="r"><span>خصم ${esc(coupon.code)}${coupon.kind === 'percent' ? ` (${coupon.value}%)` : ''}</span><span>− ${money(discount())} ج.م</span></div>` : ''}
     <div class="r"><span>التوصيل</span><span>بيتحدد مع المحافظة</span></div>
     <div class="r big"><span>الإجمالي</span><span class="price">${money(total())}<span class="cur">ج.م</span></span></div>`;
   $('barTotal').textContent = `${money(total())} ج.م`;
@@ -72,10 +88,6 @@ function syncCart() {
   await loadSettings();
   paintChrome();
   paintPayHint();
-  if (BRAND.couponEnabled && BRAND.couponCode) {
-    document.querySelector('.coupon-field')?.classList.remove('hidden');
-    document.querySelector('.coupon-field')?.setAttribute('data-on', '1');
-  }
   const cart = getCart();
   if (!cart.length) { $('empty').classList.remove('hidden'); $('bar').classList.add('hidden'); return; }
   let all = [];
@@ -117,17 +129,36 @@ document.addEventListener('click', (e) => {
   }
 });
 
-$('applyCoupon').addEventListener('click', () => {
+$('applyCoupon').addEventListener('click', async () => {
   const code = $('coupon').value.trim();
   const msg = $('couponMsg');
   msg.classList.remove('hidden');
-  if (BRAND.couponEnabled && code && code.toLowerCase() === String(BRAND.couponCode).toLowerCase()) {
-    coupon = { code, percent: Number(BRAND.couponPercent) || 0 };
-    msg.textContent = `اتطبق خصم ${coupon.percent}% على الطلب`;
-  } else {
-    coupon = { code: '', percent: 0 };
-    msg.textContent = code ? 'الكود مش صح' : 'اكتب الكود الأول';
+  const btn = $('applyCoupon');
+  if (!code) {
+    coupon = { code: '', kind: '', value: 0 };
+    msg.textContent = 'اكتب الكود الأول';
+    renderTotals();
+    return;
   }
+  btn.disabled = true; btn.textContent = 'بنتأكد…';
+  try {
+    const r = await api.checkCoupon(code, subtotal());
+    if (r && r.ok) {
+      coupon = { code: r.code, kind: r.kind, value: Number(r.value) };
+      msg.textContent = coupon.kind === 'percent'
+        ? `اتطبق كود ${coupon.code}: خصم ${coupon.value}% = ${money(discount())} ج.م`
+        : `اتطبق كود ${coupon.code}: خصم ${money(discount())} ج.م`;
+      $('coupon').value = coupon.code;
+    } else {
+      coupon = { code: '', kind: '', value: 0 };
+      msg.textContent = couponError(r && r.reason, r && r.min_order);
+    }
+  } catch (e) {
+    console.error(e);
+    coupon = { code: '', kind: '', value: 0 };
+    msg.textContent = 'مش عارفين نتأكد من الكود دلوقتي، جرّب تاني';
+  }
+  btn.disabled = false; btn.textContent = 'تطبيق';
   renderTotals();
 });
 
@@ -147,18 +178,28 @@ $('submit').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = 'بنسجل الطلب…';
   try {
-    const res = await api.placeOrder({ name, phone, address, note, pay, items });
+    const res = await api.placeOrder({ name, phone, address, note, pay, items, coupon: coupon.code });
     setCart([]);
     $('checkout').classList.add('hidden');
     $('empty').classList.add('hidden');
     $('bar').classList.add('hidden');
     $('done').classList.remove('hidden');
     $('orderCode').textContent = res.code;
+    const doneCoupon = $('doneCoupon');
+    if (doneCoupon) {
+      doneCoupon.textContent = res.coupon
+        ? `كود الخصم ${res.coupon} اتحسب: خصم ${money(res.discount)} ج.م من ${money(res.subtotal)} ج.م.`
+        : '';
+      doneCoupon.classList.toggle('hidden', !res.coupon);
+    }
     if (BRAND.whatsapp) {
       const msg = `طلب ${BRAND.name}\nرقم الطلب: ${res.code}\nالاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${address}\n` +
         (note ? `ملاحظة: ${note}\n` : '') +
         `الدفع: ${pay === 'transfer' ? 'تحويل على ' + (payChannels().join(' أو ') || 'إنستاباي / فودافون كاش') : 'عند الاستلام'}\n` +
         `المنتجات: ${items.map((i) => `${i.name} (${i.w}) × ${i.qty}`).join('، ')}\n` +
+        (res.coupon
+          ? `قبل الخصم: ${money(res.subtotal)} ج.م\nكود الخصم: ${res.coupon} (خصم ${money(res.discount)} ج.م)\n`
+          : '') +
         `الإجمالي: ${money(res.total)} ج.م`;
       const wa = $('waSend');
       wa.href = waLink(BRAND.whatsapp, msg);
@@ -176,7 +217,12 @@ $('submit').addEventListener('click', async () => {
     toast(
       m.includes('product_unavailable') || m.includes('weight_unavailable')
         ? 'في منتج في السلة اتغيّر أو خلص. شيله وجرّب تاني'
-        : m.includes('bad_phone') ? 'رقم الموبايل مش واضح' : 'مش عارفين نسجل الطلب دلوقتي',
+        : m.includes('bad_phone') ? 'رقم الموبايل مش واضح'
+        : m.includes('coupon_min_order') ? 'كود الخصم محتاج مبلغ أكبر في السلة. شيل الكود أو زوّد الطلب'
+        : m.includes('coupon_inactive') ? 'كود الخصم ده مقفول دلوقتي. شيله وجرّب تاني'
+        : m.includes('coupon_expired') ? 'كود الخصم ده انتهت صلاحيته. شيله وجرّب تاني'
+        : m.includes('coupon_not_found') ? 'كود الخصم مش موجود. شيله وجرّب تاني'
+        : 'مش عارفين نسجل الطلب دلوقتي',
       true
     );
     btn.disabled = false;
