@@ -464,3 +464,12 @@ body:has(.buybar) main{padding-bottom:86px}
 
 .catrow{display:grid;grid-template-columns:1fr 70px 44px;gap:8px;align-items:center;margin-bottom:8px}
 .catrow input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px 10px;font-size:13px;width:100%}
+
+/* أكواد الخصم في اللوحة */
+.cprow{display:grid;grid-template-columns:1fr 44px 34px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cprow:last-child{border-bottom:0}
+.cprow .cpn{font-weight:700;letter-spacing:.5px;font-size:14px}
+.cprow .cpm{font-size:12px;color:var(--ink-mute);margin-top:2px;line-height:1.5}
+.cprow.off .cpn{opacity:.55;text-decoration:line-through}
+.cprow.off .cpm{opacity:.6}
+.cpx{background:none;border:0;color:#b4453b;font-size:16px;cursor:pointer;line-height:1;padding:6px}
