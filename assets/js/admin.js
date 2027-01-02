@@ -17,6 +17,7 @@ let editing = null;      // المنتج المفتوح في الفورم
 let formWeights = [];    // صفوف الأوزان في الفورم
 let formImages = [];     // {id, path} للصور المحفوظة
 let orderFilter = 'new';
+let coupons = [];
 
 /* ================= الدخول ================= */
 async function boot() {
@@ -52,6 +53,7 @@ async function showApp(user) {
     cats = await api.categories();
   } catch { cats = CATEGORIES.map((c, i) => ({ key: c.key, label: c.label, sort_order: i, is_hidden: false })); }
   await loadProducts();
+  await loadCoupons();
   paintPushState();
   refreshNewCount();
 }
@@ -61,10 +63,11 @@ $('tabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]');
   if (!b) return;
   document.querySelectorAll('.atab').forEach((x) => x.classList.toggle('on', x === b));
-  ['products', 'form', 'orders', 'cats', 'settings'].forEach((k) => $('s-' + k).classList.add('hidden'));
+  ['products', 'form', 'orders', 'cats', 'coupons', 'settings'].forEach((k) => $('s-' + k).classList.add('hidden'));
   $('s-' + b.dataset.tab).classList.remove('hidden');
   if (b.dataset.tab === 'orders') renderOrders();
   if (b.dataset.tab === 'cats') renderCats();
+  if (b.dataset.tab === 'coupons') renderCoupons();
   window.scrollTo({ top: 0 });
 });
 
@@ -409,12 +412,116 @@ $('saveCats').addEventListener('click', async () => {
   } catch (e) { console.error(e); toast('مش عارفين نحفظ الأقسام', true); }
 });
 
+/* ================= أكواد الخصم ================= */
+async function loadCoupons() {
+  try {
+    coupons = await db.getAuth('coupons?select=id,code,kind,value,min_order,expires_on,is_active,used_count,created_at&order=created_at.desc');
+  } catch (e) {
+    console.error(e);
+    coupons = [];
+  }
+}
+
+function couponDesc(c) {
+  const val = c.kind === 'percent' ? `خصم ${Number(c.value)}%` : `خصم ${money(c.value)} ج.م`;
+  const parts = [val];
+  if (Number(c.min_order) > 0) parts.push(`لطلبات من ${money(c.min_order)} ج.م`);
+  if (c.expires_on) parts.push(`لحد ${c.expires_on}`);
+  parts.push(c.used_count ? `اتستخدم ${c.used_count} مرة` : 'لسه ما اتستخدمش');
+  return parts.join(' · ');
+}
+
+function renderCoupons() {
+  const box = $('couponsList');
+  if (!box) return;
+  if ($('cMsg')) $('cMsg').textContent = '';
+  if (!coupons.length) {
+    box.innerHTML = '<p class="fh">مفيش أكواد لحد دلوقتي. اعمل كود من الفورم اللي فوق.</p>';
+    return;
+  }
+  box.innerHTML = coupons.map((c) => `
+    <div class="cprow${c.is_active ? '' : ' off'}">
+      <div>
+        <div class="cpn">${esc(c.code)}</div>
+        <div class="cpm">${esc(couponDesc(c))}</div>
+      </div>
+      <button class="tg${c.is_active ? ' on' : ''}" type="button" data-ct="${c.id}" aria-label="مفعّل"></button>
+      <button class="cpx" type="button" data-cd="${c.id}" aria-label="حذف">✕</button>
+    </div>`).join('');
+}
+
+$('couponsList').addEventListener('click', async (e) => {
+  const tgl = e.target.closest('[data-ct]');
+  const del = e.target.closest('[data-cd]');
+  if (tgl) {
+    const c = coupons.find((x) => x.id === tgl.dataset.ct);
+    if (!c) return;
+    const next = !c.is_active;
+    tgl.classList.toggle('on', next);
+    try {
+      await db.update(`coupons?id=eq.${c.id}`, { is_active: next });
+      c.is_active = next;
+      toast(next ? 'الكود اتفعّل' : 'الكود اتقفل');
+      renderCoupons();
+    } catch (err) {
+      console.error(err);
+      tgl.classList.toggle('on', !next);
+      toast('مش عارفين نغيّر الكود', true);
+    }
+  }
+  if (del) {
+    const c = coupons.find((x) => x.id === del.dataset.cd);
+    if (!c) return;
+    if (!confirm(`تحذف كود ${c.code}؟ اللي استخدمه قبل كده مش هيتأثر.`)) return;
+    try {
+      await db.remove(`coupons?id=eq.${c.id}`);
+      coupons = coupons.filter((x) => x.id !== c.id);
+      renderCoupons();
+      toast('الكود اتحذف');
+    } catch (err) {
+      console.error(err);
+      toast('مش عارفين نحذف الكود', true);
+    }
+  }
+});
+
+$('addCoupon').addEventListener('click', async () => {
+  const msg = $('cMsg');
+  msg.textContent = '';
+  const code = ($('cCode').value || '').trim().toUpperCase().replace(/\s+/g, '');
+  const kind = $('cKind').value;
+  const value = Number($('cValue').value);
+  const min = Number($('cMin').value || 0);
+  const exp = $('cExp').value || null;
+
+  if (!/^[A-Z0-9_-]{3,24}$/.test(code)) { msg.textContent = 'الكود لازم يكون من ٣ لـ ٢٤ حرف إنجليزي أو رقم.'; return; }
+  if (!(value > 0)) { msg.textContent = 'اكتب قيمة الخصم.'; return; }
+  if (kind === 'percent' && value > 90) { msg.textContent = 'نسبة الخصم لازم تكون ٩٠% أو أقل.'; return; }
+  if (min < 0) { msg.textContent = 'أقل مبلغ للطلب مش ممكن يكون بالسالب.'; return; }
+  if (coupons.some((c) => String(c.code).toUpperCase() === code)) { msg.textContent = 'فيه كود بنفس الاسم بالفعل.'; return; }
+
+  const btn = $('addCoupon');
+  btn.disabled = true; btn.textContent = 'بنعمل الكود…';
+  try {
+    const row = { code, kind, value, min_order: min || 0, expires_on: exp, is_active: true };
+    const r = await db.insert('coupons', [row]);
+    coupons.unshift(r[0]);
+    renderCoupons();
+    $('cCode').value = ''; $('cValue').value = ''; $('cMin').value = ''; $('cExp').value = '';
+    msg.textContent = `كود ${code} جاهز وشغال على صفحة الطلب.`;
+    toast('الكود اتعمل');
+  } catch (err) {
+    console.error(err);
+    msg.textContent = /duplicate|unique/i.test(String(err.message || '')) ? 'فيه كود بنفس الاسم بالفعل.' : 'مش عارفين نعمل الكود دلوقتي.';
+  }
+  btn.disabled = false; btn.textContent = 'إنشاء الكود';
+});
+
 /* ================= الإعدادات ================= */
 const SETTING_FIELDS = {
   brand_name: 'sname', brand_line: 'sline', whatsapp: 'swa', whatsapp_local: 'swalocal',
   phone: 'sphone', phone_local: 'sphonelocal', facebook: 'sfb', instapay: 'sip',
   vodafone_cash: 'svf', delivery_note: 'snote', delivery_time: 'stime',
-  coupon_code: 'scode', coupon_percent: 'spct',
 };
 
 function fillSettings() {
@@ -422,14 +529,10 @@ function fillSettings() {
     const el = $(id);
     if (el) el.value = settingsMap[k] || '';
   });
-  $('scoupon').classList.toggle('on', String(settingsMap.coupon_enabled || '0') === '1');
 }
-
-$('scoupon').addEventListener('click', (e) => e.currentTarget.classList.toggle('on'));
 
 $('saveSettings').addEventListener('click', async () => {
   const rows = Object.entries(SETTING_FIELDS).map(([k, id]) => ({ key: k, value: ($(id).value || '').trim() }));
-  rows.push({ key: 'coupon_enabled', value: $('scoupon').classList.contains('on') ? '1' : '0' });
   const btn = $('saveSettings');
   btn.disabled = true; btn.textContent = 'بنحفظ…';
   try {
